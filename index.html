@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Wrapped 2026</title>
+<meta name="description" content="Make your own Claude Wrapped: drop in your Claude data export and get a tap-through 2026 year-in-review. Runs entirely in your browser. Unofficial, fan-made.">
+<meta property="og:title" content="Claude Wrapped 2026 — make your own">
+<meta property="og:description" content="Your year with Claude, as a tap-through story. Everything stays in your browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1d1d1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23A9A4F8'/%3E%3Cpath transform='translate(3.6 3.4) scale(.7)' fill='%231d1d1d' d='M12 1.5l1.6 7.2 6.4-3.6-3.6 6.4 7.1 1.5-7.1 1.6 3.6 6.4-6.4-3.6L12 24.6l-1.6-7.2-6.4 3.6 3.6-6.4L.5 13l7.1-1.5L4 5.1l6.4 3.6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, late-night, a little wry: a make-your-own 2026 Wrapped for anyone's Claude year
+   IDEA: a phone story you tap through, scene by scene, on grainy near-black
+   PICTURE: a warped thermal field bleeding in from the edges, plus one object per scene (cover art, cube, linked circles)
+   COLOUR and TYPE: #1d1d1d ground; one ink per scene: lime, salmon or lavender; extra-wide Archivo heads, Figtree body
+   LAYOUT: centred column; back / logo / restart up top, Next bottom-left, a thin progress line at the foot */
+:root{--bg:#1d1d1d;--lime:#CDF564;--salmon:#F7998C;--lav:#A9A4F8;--c:var(--lime);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;background:#0a0a0a;overflow:hidden}
+body{display:grid;place-items:center;font:500 16px/1.4 Figtree,system-ui,sans-serif;color:var(--c);-webkit-user-select:none;user-select:none}
+.stage{position:relative;height:min(100dvh,177.78vw);aspect-ratio:9/16;overflow:hidden;background:var(--bg);container-type:size;touch-action:pan-y;border-radius:min(22px,max(0px,(100vw - 56.25dvh)*9))}
+#heat{position:absolute;inset:-4%;width:108%;height:108%;filter:blur(1.6cqw) saturate(1.15);image-rendering:auto}
+.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.22;mix-blend-mode:overlay;z-index:8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:jit .5s steps(4) infinite}
+@keyframes jit{25%{transform:translate(2%,-3%)}50%{transform:translate(-3%,1%)}75%{transform:translate(1%,3%)}}
+.top{position:absolute;z-index:10;top:3.2cqh;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.ib{pointer-events:auto;width:11cqw;height:11cqw;min-width:40px;min-height:40px;border-radius:50%;border:0;background:rgba(40,40,40,.72);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:45%;height:45%}
+.ib:focus-visible,.next:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ib[disabled]{opacity:0;pointer-events:none}
+.logo{width:9.4cqw;height:9.4cqw;min-width:34px;min-height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#D97757}
+.logo svg{width:62%;height:62%}
+.next{position:absolute;z-index:10;left:5cqw;bottom:4.5cqh;border:0;background:none;color:#ddd;font:500 3.6cqw/1 Figtree;display:grid;justify-items:center;gap:1.3cqh;cursor:pointer}
+.next i{width:13cqw;height:13cqw;min-width:44px;min-height:44px;border-radius:50%;background:rgba(40,40,40,.75);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff}
+.next svg{width:42%;height:42%}
+.next[hidden]{display:none}
+.prog{position:absolute;z-index:10;left:6cqw;right:6cqw;bottom:1.8cqh;height:.35cqh;min-height:3px;border-radius:9px;background:rgba(255,255,255,.18)}
+.prog b{display:block;height:100%;width:0;border-radius:9px;background:#fff;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.scene{position:absolute;inset:0;z-index:5;padding:15cqh 8cqw 15cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2.6cqh;visibility:hidden;color:var(--c)}
+.scene.on{visibility:visible}
+.k{font:800 5.2cqw/1.1 Archivo;font-stretch:125%;letter-spacing:-.02em}
+.h{font:900 8.6cqw/1.02 Archivo;font-stretch:125%;letter-spacing:-.035em;text-wrap:balance}
+.xl{font:900 21cqw/.95 Archivo;font-stretch:125%;letter-spacing:-.05em}
+.p{font:500 4.7cqw/1.35 Figtree;max-width:30ch;text-wrap:balance}
+.p b{font-weight:700}
+.a{opacity:0}
+.on .a{animation:in 1s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0s)}
+@keyframes in{from{opacity:0;transform:translateY(3cqh);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.cover{width:58cqw;aspect-ratio:1;box-shadow:0 3cqw 8cqw rgba(0,0,0,.6)}
+.cover svg,.mini svg{display:block;width:100%;height:100%}
+.fan{position:relative;width:70cqw;height:34cqw}
+.fan .mini{position:absolute;left:50%;top:0;width:30cqw;aspect-ratio:1;margin-left:-15cqw;box-shadow:0 2cqw 5cqw rgba(0,0,0,.6);opacity:0}
+.on .fan .mini{animation:fan .9s cubic-bezier(.34,1.4,.64,1) both;animation-delay:var(--d)}
+@keyframes fan{from{opacity:0;transform:translateY(20cqh)}to{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.list{display:grid;gap:1.3cqh;text-align:left;width:100%;max-width:78cqw}
+.list li{list-style:none;display:grid;grid-template-columns:7cqw 11cqw 1fr;align-items:center;gap:3cqw;font:700 4.6cqw/1.15 Figtree}
+.list li .n{font:800 5cqw/1 Archivo;font-stretch:110%}
+.list li .mini{width:11cqw;aspect-ratio:1}
+.list li small{display:block;font:500 3.3cqw/1.25 Figtree;opacity:.75}
+.list.noart li{grid-template-columns:7cqw 1fr}
+.circle{width:62cqw;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.4cqw rgba(169,164,248,.5),0 0 0 2.6cqw rgba(247,153,140,.35),0 0 9cqw 3cqw rgba(120,200,80,.45)}
+.cube-w{width:46cqw;height:46cqw;perspective:200cqw;margin:2cqh 0}
+.cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rot 14s linear infinite}
+@keyframes rot{from{transform:rotateX(-30deg) rotateY(0)}to{transform:rotateX(-30deg) rotateY(360deg)}}
+.cube div{position:absolute;inset:0;border-radius:6cqw;display:grid;place-items:center;backface-visibility:hidden;box-shadow:inset 0 0 3cqw rgba(255,255,255,.45),inset 0 -2cqw 4cqw rgba(0,0,0,.35)}
+.cube div svg{width:52%;height:52%;filter:drop-shadow(0 0 .8cqw rgba(120,160,255,.8))}
+.link{position:relative;width:76cqw;height:66cqw}
+.link .bub{position:absolute;width:36cqw;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1cqw #a9a4f8,0 0 0 2cqw #f7998c,0 0 6cqw 3.4cqw #5aa83a}
+.link .chip{position:absolute;width:18cqw;aspect-ratio:1;box-shadow:0 2cqw 4cqw rgba(0,0,0,.5)}
+.link .lbl{position:absolute;font:700 3.4cqw/1.2 Figtree;color:#fff;text-align:left;width:22cqw}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:3.4cqh 6cqw;text-align:left;width:100%}
+.grid2 dt{font:500 3.6cqw/1.2 Figtree;margin-bottom:1.2cqh}
+.grid2 dd{font:800 6.6cqw/1.05 Archivo;font-stretch:100%;letter-spacing:-.02em}
+.grid2 ol{padding:0;display:grid;gap:.7cqh}
+.grid2 ol li{list-style:none;font:700 4cqw/1.15 Figtree;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid2 ol li span{margin-right:2cqw}
+#s11{justify-content:flex-start;padding-top:8cqh;gap:3cqh}
+#s11 .cover{width:62cqw}
+.foot{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto}
+.foot .logo{background:var(--c);color:#1d1d1d}
+.foot b{font:900 5cqw/1 Archivo;font-stretch:110%;letter-spacing:-.01em}
+.btns{display:flex;gap:3cqw}
+.btn{font:700 3.8cqw/1 Figtree;padding:0 5cqw;min-height:44px;height:10cqw;border-radius:99px;border:0;background:#e3e3e3;color:#111;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff}
+.glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(60% 45% at 50% 50%,transparent 0,transparent 30%,rgba(86,64,214,.55) 75%,rgba(70,50,190,.75) 100%)}
+.glow.heartglow{background:radial-gradient(55% 35% at 50% 52%,rgba(80,150,200,.55),rgba(100,70,220,.8) 55%,rgba(40,30,70,.9) 100%)}
+.stage.violet .glow{opacity:1}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s}
+.stage.burst .lines{opacity:1}
+.lines g{transform-origin:50% 50%;animation:zoom 2.4s linear infinite}
+@keyframes zoom{from{transform:scale(.7);opacity:.2}50%{opacity:1}to{transform:scale(1.5);opacity:0}}
+.yr{display:flex;align-items:center;justify-content:center;gap:1cqw;width:100%}
+.yr .orb{flex:none;width:26cqw;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#ffc15a 0,#5c8a12 35%,#6f9a2a 55%,#6a5be6 80%);box-shadow:0 0 5cqw rgba(110,90,240,.8)}
+.yr .orb svg{width:60%;height:60%;fill:#1d1d1d;opacity:.9}
+.yr b{font:italic 900 23cqw/1 Archivo;padding:0 .14em 0 .04em;font-stretch:90%;letter-spacing:-.06em;background:linear-gradient(140deg,#ffc15a 0,#d9e8a8 18%,#5c8a12 38%,#5c8a12 55%,#9aa8f0 72%,#5a4fe0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 3cqw rgba(110,90,240,.7));transform:skewX(-6deg)}
+.heart{position:relative;width:72cqw;height:64cqw}
+.heart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.on .heart{animation:bob 4s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-1.5cqh) rotate(-3deg)}to{transform:translateY(1.5cqh) rotate(3deg)}}
+.hint{position:fixed;bottom:12px;inset-inline:0;text-align:center;color:#666;font:500 13px/1 Figtree}
+@media (max-aspect-ratio:10/16){.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* landing + generic additions */
+.land{position:absolute;inset:0;z-index:12;overflow-y:auto;padding:14cqh 8cqw 6cqh;display:flex;flex-direction:column;gap:2.2cqh;color:var(--lav);text-align:center;-webkit-user-select:text;user-select:text}
+.land[hidden]{display:none}
+.land .yr b{font-size:19cqw}.land .yr .orb{width:20cqw}
+.field{display:grid;gap:1cqh;text-align:left}
+.field span{font:600 3.6cqw/1.2 Figtree;color:#ddd}
+.field input{font:500 16px/1 Figtree;min-height:46px;padding:0 4cqw;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,20,.75);color:#fff}
+.field input:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+.drop{display:grid;gap:1cqh;place-items:center;padding:3cqh 5cqw;border:2px dashed rgba(169,164,248,.6);border-radius:5cqw;background:rgba(20,20,20,.72);cursor:pointer;color:#eee;transition:background .2s,border-color .2s}
+.drop.over{background:rgba(90,79,224,.35);border-color:#fff}
+.drop b{font:800 4.4cqw/1.15 Archivo;font-stretch:115%;color:var(--lav)}
+.drop small{font:500 3.3cqw/1.35 Figtree;color:#bbb}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:2px solid #fff;outline-offset:3px}
+.status{font:600 3.5cqw/1.35 Figtree;color:#ddd;min-height:2.6em}
+.status.err{color:var(--salmon)}
+.land .btns{justify-content:center;flex-wrap:wrap}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.how{text-align:left;background:rgba(20,20,20,.72);border-radius:4cqw;padding:2cqh 5cqw;color:#ddd;font:500 3.4cqw/1.45 Figtree}
+.how summary{cursor:pointer;font-weight:700;color:#fff;min-height:32px;display:flex;align-items:center}
+.how ol{padding-left:5cqw;display:grid;gap:.8cqh;margin-top:1cqh}
+.how code{font:500 3.2cqw/1.3 ui-monospace,Menlo,monospace;color:var(--lime);overflow-wrap:anywhere}
+.fine{font:500 3.1cqw/1.4 Figtree;color:#999}
+.tag{position:absolute;z-index:10;right:5cqw;bottom:5.2cqh;font:600 2.9cqw/1 Figtree;color:rgba(255,255,255,.45)}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Claude Wrapped. Tap the right side or press the right arrow for the next scene.">
+  <div class="glow" id="glow"></div>
+  <canvas id="heat" width="72" height="128" aria-hidden="true"></canvas>
+  <svg class="lines" id="lines" viewBox="0 0 100 178" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="grain"></div>
+
+  <div class="top" id="topbar">
+    <button class="ib" id="back" aria-label="Previous scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path id="spark" d="M12 1.5l1.6 7.2 6.4-3.6-3.6 6.4 7.1 1.5-7.1 1.6 3.6 6.4-6.4-3.6L12 24.6l-1.6-7.2-6.4 3.6 3.6-6.4L.5 13l7.1-1.5L4 5.1l6.4 3.6z"/></svg></span>
+    <button class="ib" id="home" aria-label="Make your own Wrapped"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+
+  <section class="land" id="land" aria-label="Make your Claude Wrapped">
+    <div class="yr"><span class="orb"><svg viewBox="0 0 24 24"><use href="#spark"/></svg></span><b>2026</b></div>
+    <h1 class="k" style="font-size:6.6cqw">Make your own Claude Wrapped</h1>
+    <p class="p" style="margin-inline:auto;color:#ddd;font-size:4cqw">Drop in your Claude data and get a year-in-review you can tap through and screenshot.</p>
+    <label class="field"><span>Your first name</span><input id="nm" autocomplete="given-name" maxlength="24" placeholder="Optional"></label>
+    <label class="drop" id="drop">
+      <b>Drop your files here</b>
+      <small>Your claude.ai export (.zip or conversations.json) and/or Claude Code .jsonl files. Tap to choose.</small>
+      <input type="file" id="file" multiple accept=".zip,.json,.jsonl,application/zip,application/json">
+    </label>
+    <p class="status" id="status" role="status"></p>
+    <div class="btns"><button class="btn" id="make" disabled>Make my Wrapped</button><button class="btn ghost" id="demo">See an example</button></div>
+    <details class="how"><summary>Where do I get my files?</summary><ol>
+      <li><b>claude.ai:</b> Settings → Privacy → Export data. You'll get an email with a .zip. Drop the whole zip here.</li>
+      <li><b>Claude Code:</b> your sessions live in <code>~/.claude/projects/</code>. Open a project folder and drop its <code>.jsonl</code> files here (on a Mac, press ⌘⇧. in the file picker to see hidden folders).</li>
+      <li>One source is enough; both is better.</li></ol></details>
+    <p class="fine">Everything is read inside your browser. Nothing is uploaded, saved or sent anywhere. A fan-made project, not an official Anthropic product.</p>
+  </section>
+
+  <div id="scenes"></div>
+
+  <button class="next" id="next" aria-label="Next scene" hidden>Next<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></i></button>
+  <span class="tag" id="tag" hidden>Unofficial · fan-made</span>
+  <div class="prog" id="prog" hidden><b id="pb"></b></div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const INK={lime:'#CDF564',salmon:'#F7998C',lav:'#A9A4F8'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const cut=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+
+/* ---------- art ---------- */
+let uid=0;
+function cover(a,b,kind,label){const id='g'+(++uid);label=esc(label||'');
+  const bg=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><filter id="${id}n"><feTurbulence baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs><rect width="100" height="100" fill="url(#${id})"/>`;
+  let art='';const H=[20,34,48,30,58,40,26,44,16];
+  if(kind==='rings')art=[38,28,18,8].map((r,i)=>`<circle cx="50" cy="56" r="${r}" fill="none" stroke="${i%2?a:'#111'}" stroke-width="5" opacity=".85"/>`).join('');
+  if(kind==='bars')art=H.map((h,i)=>`<rect x="${12+i*8.6}" y="${70-h}" width="5" height="${h}" rx="2.5" fill="#111" opacity=".85"/>`).join('');
+  if(kind==='sun')art=`<circle cx="50" cy="46" r="20" fill="#111" opacity=".85"/><path d="M0 74 Q25 62 50 74 T100 74 V100 H0Z" fill="#111" opacity=".7"/>`;
+  if(kind==='blob')art=`<path d="M22 30 C35 10 70 14 78 34 S70 82 48 80 S10 50 22 30Z" fill="#111" opacity=".82"/>`;
+  if(kind==='grid')art=Array.from({length:16},(_,i)=>`<rect x="${14+(i%4)*19}" y="${14+(i/4|0)*19}" width="14" height="14" rx="${i%3?7:2}" fill="#111" opacity="${.35+((i*7)%5)/8}"/>`).join('');
+  const g=kind==='glyph';
+  const txt=label?`<text x="50" y="${g?62:93}" text-anchor="middle" font-family="Archivo" font-stretch="125%" font-weight="900" font-size="${g?(label.length>3?18:28):7}" fill="#111">${label}</text>`:'';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${bg}${art}${txt}<rect width="100" height="100" filter="url(#${id}n)"/></svg>`}
+const PAL=[['#CDF564','#2aa6c8'],['#ffe27a','#F7998C'],['#F7998C','#c2406a'],['#A9A4F8','#2aa6c8'],['#e8f0ff','#7f8fa8'],['#CDF564','#5aa83a'],['#9be8ff','#5a4fe0']];
+const KINDS=['rings','grid','blob','bars','sun'];
+const ic={heart:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',spark:'<path d="M12 1.5l1.6 7.2 6.4-3.6-3.6 6.4 7.1 1.5-7.1 1.6 3.6 6.4-6.4-3.6L12 24.6l-1.6-7.2-6.4 3.6 3.6-6.4L.5 13l7.1-1.5L4 5.1l6.4 3.6z"/>',open:'<path d="M3 7h7l2 2h9v11H3z"/>'};
+function cubeHTML(){const f=[['translateZ(23cqw)','linear-gradient(135deg,#c9a4ff,#4f7dff)','heart'],['rotateY(90deg) translateZ(23cqw)','linear-gradient(135deg,#2bd24a,#0f6b22)','bolt'],['rotateY(180deg) translateZ(23cqw)','linear-gradient(135deg,#ffd86b,#ff7a3d)','open'],['rotateY(-90deg) translateZ(23cqw)','linear-gradient(135deg,#9be8ff,#2a7dd6)','spark'],['rotateX(90deg) translateZ(23cqw)','linear-gradient(135deg,#ff6b8a,#ff5a1f)','spark'],['rotateX(-90deg) translateZ(23cqw)','linear-gradient(135deg,#333,#111)','heart']];
+  return f.map(([t,g,i])=>`<div style="transform:${t};background:${g}"><svg viewBox="0 0 24 24" fill="#0b0b0b">${ic[i]}</svg></div>`).join('')}
+function heartHTML(){const P='M50 22 C40 6 12 6 10 28 C8 46 30 60 50 78 C70 60 92 46 90 28 C88 6 60 6 50 22Z';
+  let L='';for(let i=22;i>=0;i--)L+=`<path d="${P}" transform="translate(0 ${i}) scale(1 .78)" fill="url(#hs)" ${i===8||i===14?'stroke="#ff7aa8" stroke-width=".7"':''}/>`;
+  return `<svg viewBox="0 -4 100 100"><defs><linearGradient id="hs" x1="0" x2="1"><stop offset="0" stop-color="#2a0c10"/><stop offset=".25" stop-color="#b8281a"/><stop offset=".45" stop-color="#ff4a12"/><stop offset=".62" stop-color="#d4a020"/><stop offset=".78" stop-color="#1f8a2a"/><stop offset="1" stop-color="#0a1a0c"/></linearGradient>
+  <linearGradient id="ht" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb07a"/><stop offset=".45" stop-color="#4aa39a"/><stop offset=".7" stop-color="#1a8ef0"/><stop offset="1" stop-color="#8fa86a"/></linearGradient>
+  <radialGradient id="hl" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <filter id="hn"><feTurbulence baseFrequency="1.2" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .25 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+  ${L}<path d="${P}" transform="scale(1 .78)" fill="url(#ht)" stroke="#ff6fa0" stroke-width="1.6"/><path d="${P}" transform="translate(5 3) scale(.9 .7)" fill="url(#hl)"/><path d="${P}" transform="scale(1 .78)" fill="#fff" filter="url(#hn)"/></svg>`}
+function termHTML(cmd){return `<svg viewBox="0 0 100 100" style="width:100%;height:100%;display:block"><defs><radialGradient id="tg" cx=".3" cy=".25"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0e0e0e"/></radialGradient></defs><rect width="100" height="100" fill="url(#tg)"/><text x="20" y="46" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#D97757">$ claude</text><text x="20" y="60" font-family="ui-monospace,Menlo,monospace" font-size="6" fill="#CDF564">&gt; ${esc(cut(cmd,18))}</text><rect x="20" y="66" width="5" height="8" fill="#CDF564"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect></svg>`}
+function deskHTML(h){const night=h>=20||h<5,morn=h>=5&&h<12;
+  const sky=night?['#05060f','#121a3a','#24204a','#2e2850']:morn?['#5a8fd0','#9cc3ec','#f3d9b0','#f7e6c8']:['#0d1024','#3b2e6e','#e07a5f','#f2b880'];
+  return `<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${sky.map((c,i)=>`<stop offset="${[0,.55,.8,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><radialGradient id="lamp" cx=".72" cy=".62" r=".45"><stop offset="0" stop-color="#ffcf7a" stop-opacity="${night?1:.7}"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".35" stop-color="#000" stop-opacity=".1"/><stop offset=".7" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient></defs>
+<rect width="90" height="160" fill="url(#sky)"/>${night?'<g fill="#fff" opacity=".8"><circle cx="20" cy="30" r=".5"/><circle cx="60" cy="22" r=".6"/><circle cx="75" cy="50" r=".4"/><circle cx="35" cy="60" r=".5"/></g><circle cx="66" cy="34" r="6" fill="#f1ecd8"/>':''}<g fill="#0a0a14"><rect x="0" y="92" width="14" height="40"/><rect x="12" y="84" width="10" height="48"/><rect x="24" y="96" width="16" height="36"/><rect x="60" y="88" width="12" height="44"/><rect x="72" y="80" width="18" height="52"/></g>
+<g fill="#ffd98a" opacity=".8"><rect x="3" y="96" width="2" height="2"/><rect x="15" y="90" width="2" height="2"/><rect x="75" y="86" width="2" height="2"/><rect x="81" y="94" width="2" height="2"/><rect x="63" y="94" width="2" height="2"/><rect x="28" y="101" width="2" height="2"/></g>
+<rect width="90" height="160" fill="none" stroke="#141018" stroke-width="16"/><rect x="44" y="0" width="3" height="128" fill="#141018"/><rect x="0" y="126" width="90" height="34" fill="#1a1414"/><rect x="0" y="126" width="90" height="2" fill="#3a2a22"/>
+<rect x="16" y="110" width="30" height="18" rx="1.5" fill="#2a2a2e"/><rect x="18" y="112" width="26" height="14" fill="#A9A4F8" opacity=".9"/><rect x="12" y="128" width="38" height="2" rx="1" fill="#3a3a40"/>
+<path d="M66 128 v-20 l6 -6" stroke="#2a2a2e" stroke-width="1.6" fill="none"/><path d="M68 100 l8 2 -3 5z" fill="#2a2a2e"/><rect x="54" y="122" width="6" height="6" rx="1" fill="#e8e0d0"/>
+<text x="68" y="140" font-family="Figtree" font-size="4" fill="#ffcf7a" opacity=".85">${esc(hourLabel(h))}</text><rect width="90" height="160" fill="url(#lamp)"/><rect width="90" height="160" fill="url(#fade)"/></svg>`}
+function hourLabel(h){return `${(h%12)||12}:00 ${h<12?'AM':'PM'}`}
+function hourShort(h){return `${(h%12)||12} ${h<12?'AM':'PM'}`}
+
+/* ---------- example data (the maker's own year) ---------- */
+const SAMPLE={name:'Nandini',
+ hero:{n:96,what:'things you made',line:'Web pages, designs, docs, decks, one sheet, one whiteboard. But one day rose above them all.'},
+ big:{date:'15 Sept',head:'35',line:'study guides in about two hours. OB, ME, QT, LAB, PCR, FOOM and AMD, unit by unit. Trimester I didn\'t stand a chance.',labels:['OB','ME','QT','LAB','PCR','FOOM','AMD']},
+ topics:{top:'Exam Notes',list:[['Exam & study notes','47 pages'],['Brand & case strategy','20'],['College projects & HR','9'],['AI & hardware deep-dives','4'],['Clinic socials','3']]},
+ feat:{kicker:'From your most-built brand',title:'Spotify',cover:'STP · SEGMENT · TARGET · POSITION',line:'You built it <b>5</b> times: STP Lab, a run sheet, a strategy desk, Find the Signal and Signal Studio. We think you might like it.'},
+ repeat:[['Find the Signal','2-minute STP experience'],['Shelf Life','MBA planner, now on GitHub'],['Rare Beauty vs e.l.f.','15-slide go-to-market deck'],['Signal Studio','Any brand, one STP studio'],['Fog Mirror','Draw on your breath, via webcam']],
+ code:{date:'14 October',sessions:14,tools:156,tokens:'1.16 million',cmd:'open shelf life'},
+ hour:{h:17,place:'A desk at 5 PM, between class and everything else',line:'Because you built most at <b>5 PM</b>, kept a <b>late shift</b> around 11, and owned <b>Thursdays</b>. Did you find clarity?'},
+ status:{title:'Always Re-opening',line:'My most-said word was <b>"open"</b>. Open shelf life. Open the mirror project. Open nyan todo. I don\'t start over. I go back in.'},
+ type:{title:'The Brand Alchemist',line:'You turn a case study into something people click through. Exam notes by noon, a brand war room by night, a dental clinic\'s carousels in between.'},
+ thanks:'96 things, 14 terminal sessions, one very busy trimester. It was a good year.',
+ sum:{l1:'Top Projects',l2:'Top Genres',g:['Exam Notes','Brand Strategy','College Projects','AI Deep-dives','Clinic Socials'],big:['Things Made','96'],type:'Brand Alchemist'}};
+
+/* ---------- reading files ---------- */
+const STOP=new Set(('the a an and or but if then so to of in on at by for with from as is are was were be been being it its it\'s this that these those i me my we our you your he she they them their what which who whom how why when where can could would should will shall do does did done have has had not no yes just also very more most some any all into about over than too up out down off again only own same such here there each both few other new make made like want need get got use using one two please thanks thank hi hello ok okay let lets give tell show write help know think im dont cant ill ive id youre whats thats isnt').split(' '));
+let parsed={convs:[],events:[],code:{sessions:0,tools:0,tokens:0,toolNames:{}},artifacts:0,files:0};
+function textOf(m){if(typeof m.text==='string'&&m.text)return m.text;const c=m.content;if(typeof c==='string')return c;if(Array.isArray(c))return c.filter(x=>x&&x.type==='text').map(x=>x.text||'').join(' ');return ''}
+function addConvs(arr){if(!Array.isArray(arr))return;for(const cv of arr){const msgs=cv.chat_messages||cv.messages;if(!Array.isArray(msgs))continue;
+  const conv={title:(cv.name||cv.title||'').trim()||'Untitled chat',n:0,days:new Set(),src:'web'};
+  for(const m of msgs){const who=m.sender||m.role;
+    if(Array.isArray(m.content))for(const c of m.content){if(c&&c.type==='tool_use'&&/artifact/i.test(c.name||'')&&(!c.input||!c.input.command||c.input.command==='create'))parsed.artifacts++}
+    if(who!=='human'&&who!=='user')continue;const t=new Date(m.created_at||cv.created_at);if(isNaN(t))continue;
+    conv.n++;conv.days.add(t.toDateString());parsed.events.push({t,text:textOf(m),conv})}
+  if(conv.n)parsed.convs.push(conv)}}
+function addJsonl(txt,name){const conv={title:'',n:0,days:new Set(),src:'code'};let any=false;
+  for(const line of txt.split('\n')){if(!line.trim())continue;let d;try{d=JSON.parse(line)}catch{continue}
+    if(d.type==='assistant'&&d.message){any=true;const u=d.message.usage||{};parsed.code.tokens+=u.output_tokens||0;
+      for(const c of d.message.content||[])if(c&&c.type==='tool_use'){parsed.code.tools++;parsed.code.toolNames[c.name]=(parsed.code.toolNames[c.name]||0)+1}}
+    if(d.type==='user'&&d.message){any=true;const c=d.message.content;let text='';
+      if(typeof c==='string')text=c;else if(Array.isArray(c)&&!c.some(x=>x&&x.type==='tool_result'))text=c.filter(x=>x&&x.type==='text').map(x=>x.text).join(' ');
+      if(!text||text.startsWith('<')||d.isMeta)continue;const t=new Date(d.timestamp);if(isNaN(t))continue;
+      if(!conv.title)conv.title=cut(text,40);conv.n++;conv.days.add(t.toDateString());parsed.events.push({t,text,conv})}}
+  if(any)parsed.code.sessions++;if(conv.n)parsed.convs.push(conv)}
+async function readFile(f){const n=f.name.toLowerCase();
+  if(n.endsWith('.zip')){await loadZip();const z=await JSZip.loadAsync(f);
+    for(const e of Object.values(z.files)){if(e.dir)continue;const en=e.name.toLowerCase();
+      if(en.endsWith('conversations.json'))addConvs(JSON.parse(await e.async('string')));
+      else if(en.endsWith('.jsonl'))addJsonl(await e.async('string'),en)}}
+  else if(n.endsWith('.jsonl'))addJsonl(await f.text(),n);
+  else if(n.endsWith('.json')){const j=JSON.parse(await f.text());addConvs(Array.isArray(j)?j:(j.conversations||[]))}
+  parsed.files++}
+function loadZip(){if(window.JSZip)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the zip reader. Unzip the export and drop conversations.json instead.'));document.head.appendChild(s)})}
+
+/* ---------- stats → story ---------- */
+function build(name){
+  let ev=parsed.events;const yr=new Date().getFullYear(),inYr=ev.filter(e=>e.t.getFullYear()===yr);if(inYr.length>=10)ev=inYr;
+  ev.sort((a,b)=>a.t-b.t);const convs=[...new Set(ev.map(e=>e.conv))];
+  const nm=name||'Hey';const D={name:nm};
+  const webConvs=convs.filter(c=>c.src==='web').length,codeConvs=convs.length-webConvs;
+  D.hero={n:convs.length,what:webConvs?'conversations':'Claude Code sessions',line:`You sent <b>${fmt(ev.length)}</b> messages${parsed.artifacts?` and made <b>${fmt(parsed.artifacts)}</b> artifacts`:''}. But one day rose above them all.`};
+  // biggest day
+  const byDay=new Map();for(const e of ev){const k=e.t.toDateString();if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(e)}
+  const [bk,bv]=[...byDay].sort((a,b)=>b[1].length-a[1].length)[0];const bconvs=[...new Set(bv.map(e=>e.conv))];
+  const lab=t=>{const w=t.split(/\s+/).find(w=>w.length>2&&!STOP.has(w.toLowerCase()))||t;return cut(w.replace(/[^\p{L}\p{N}]/gu,''),5).toUpperCase()||'CHAT'};
+  D.big={date:new Date(bk).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),head:fmt(bv.length),line:`messages in one day, across <b>${bconvs.length}</b> ${bconvs.length===1?'conversation':'conversations'}. ${bconvs.length>1?'You were everywhere at once.':'One thread, all in.'}`,labels:bconvs.slice(0,7).map(c=>lab(c.title))};
+  // topics from titles (or messages)
+  const wc={};const src=webConvs?convs.filter(c=>c.src==='web').map(c=>c.title):ev.map(e=>e.text);
+  for(const t of src)for(let w of new Set(t.toLowerCase().match(/[\p{L}][\p{L}\p{N}'-]{3,}/gu)||[])){if(!STOP.has(w))wc[w]=(wc[w]||0)+1}
+  const tw=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,5);const cap=s=>s[0].toUpperCase()+s.slice(1);
+  D.topics={top:tw[0]?cap(tw[0][0]):'Everything',list:tw.map(([w,n])=>[cap(w),`${n} ${webConvs?'chats':'mentions'}`])};
+  // featured + repeat
+  const rank=[...convs].sort((a,b)=>b.days.size-a.days.size||b.n-a.n);const longest=[...convs].sort((a,b)=>b.n-a.n)[0];
+  D.feat={kicker:'Your longest conversation',title:cut(longest.title,28),cover:cut(longest.title,30).toUpperCase(),line:`<b>${fmt(longest.n)}</b> messages from you, back and forth${longest.days.size>1?` over <b>${longest.days.size}</b> days`:''}. Some questions deserve the long answer.`};
+  D.repeat=rank.slice(0,5).map(c=>[cut(c.title,30),`${c.days.size} ${c.days.size===1?'day':'days'} · ${fmt(c.n)} messages`]);
+  // code
+  if(parsed.code.sessions){const first=ev.find(e=>e.conv.src==='code');const tk=parsed.code.tokens;
+    D.code={date:first?first.t.toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'one day',sessions:parsed.code.sessions,tools:parsed.code.tools,tokens:tk>=1e6?(tk/1e6).toFixed(2)+' million':fmt(tk),cmd:first?first.text:'hello'}}
+  // hours
+  const hr=Array(24).fill(0),wd=Array(7).fill(0);for(const e of ev){hr[e.t.getHours()]++;wd[e.t.getDay()]++}
+  const h=hr.indexOf(Math.max(...hr)),day=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][wd.indexOf(Math.max(...wd))];
+  const late=hr.slice(22).concat(hr.slice(0,4)).reduce((a,b)=>a+b,0)/ev.length;
+  const places=h<5?'A glowing screen long after midnight':h<9?'A window seat as the morning starts':h<12?'A desk mid-morning, coffee still warm':h<17?'A desk in the middle of the afternoon':h<20?`A desk at ${hourShort(h)}, between plans and everything else`:'A quiet room after everyone else logged off';
+  D.hour={h,place:places,line:`Because you asked most at <b>${hourShort(h)}</b>${late>.15?', kept a <b>late shift</b> after 10':''}, and owned <b>${day}</b>. Did you find clarity?`};
+  // word + status
+  const ww={};for(const e of ev)for(const w of (e.text.toLowerCase().match(/[\p{L}][\p{L}'-]{2,}/gu)||[]))if(!STOP.has(w))ww[w]=(ww[w]||0)+1;
+  const [word,wn]=Object.entries(ww).sort((a,b)=>b[1]-a[1])[0]||['claude',0];
+  const span=Math.max(1,(ev[ev.length-1].t-ev[0].t)/864e5+1),ratio=byDay.size/span;
+  const st=ratio>.6?['Always On','I showed up almost every day.']:ratio>.25?['Steady Rhythm','I kept coming back, week after week.']:["It's Complicated",'I came in bursts, then vanished, then came back with everything.'];
+  D.status={title:st[0],line:`${st[1]} My most-said word was <b>"${esc(word)}"</b>, <b>${fmt(wn)}</b> times. Active on <b>${byDay.size}</b> days.`};
+  // type
+  const avg=ev.length/convs.length;let T;
+  if(parsed.code.sessions&&codeConvs>=webConvs)T=['The Terminal Tinkerer','You skip the chat window and go straight to the shell. Files open, commands running, Claude doing the typing.'];
+  else if(late>.3)T=['The Midnight Builder','Your best ideas show up after dark, and you were there to catch them.'];
+  else if(parsed.artifacts>=20)T=['The Maker','You don\'t ask for answers, you ask for things. Pages, apps, decks: you leave with something built.'];
+  else if(avg>15)T=['The Deep Diver','You don\'t stop at the first answer. Every conversation is a rabbit hole you happily go down.'];
+  else if(convs.length>100)T=['The Rapid Asker','Quick question, quick answer, next. You treat Claude like a very fast friend.'];
+  else T=['The Curious Generalist','A bit of everything: work, study, the odd 2 AM question. Curiosity is your genre.'];
+  D.type={title:T[0],line:T[1]};
+  D.thanks=`${fmt(convs.length)} ${webConvs?'conversations':'sessions'}, ${fmt(ev.length)} messages, ${byDay.size} days. It was a good year.`;
+  D.sum={l1:'Top Conversations',l2:'Top Topics',g:D.topics.list.map(x=>x[0]),big:[webConvs?'Conversations':'Sessions',fmt(convs.length)],type:T[0].replace(/^The /,'')};
+  return D}
+
+/* ---------- scenes ---------- */
+function render(D){uid=0;const S=[];const sc=(id,c,heat,fx,html,style='')=>S.push(`<section class="scene" data-c="${c}" data-heat="${heat}" data-fx="${fx}" style="${style}">${html}</section>`);
+  sc('intro','lav','0.5,0.5,ripple','violet',`<div class="yr a" style="--d:.15s"><span class="orb"><svg viewBox="0 0 24 24"><use href="#spark"/></svg></span><b>2026</b></div><h1 class="k a" style="--d:.6s;font-size:6.4cqw">${esc(D.name)}, your Claude Wrapped is here</h1><p class="p a" style="--d:1s">Every question, build and late-night idea. Tap to see your year.</p>`);
+  sc('hero','salmon','0.3,0.3','',`<h2 class="h a" style="--d:.1s"><span data-count="${D.hero.n}">0</span> ${esc(D.hero.what)} kept you company</h2><p class="p a" style="--d:.7s">${D.hero.line}</p>`);
+  const L=D.big.labels;sc('big','lime','0,0.3','',`<p class="k a">Your biggest day</p><h2 class="xl a" style="--d:.2s">${esc(D.big.date)}</h2><div class="fan">${L.map((u,i)=>{const o=i-(L.length-1)/2,p=PAL[i%PAL.length];return `<div class="mini" style="--d:${.5+i*.1}s;--x:${o*7.4}cqw;--y:${Math.abs(o)*1.2}cqw;--r:${o*6}deg;z-index:${10-Math.abs(o)|0}">${cover(p[0],p[1],'glyph',u)}</div>`}).join('')}</div><p class="p a" style="--d:1.5s"><b>${esc(D.big.head)}</b> ${D.big.line}</p>`);
+  if(D.topics.list.length)sc('topics','lav','0.26,0','',`<p class="k a">Your top topic</p><h2 class="h a" style="--d:.15s">${esc(D.topics.top)}</h2><ol class="list noart">${D.topics.list.map(([g,n],i)=>`<li class="a" style="--d:${.4+i*.12}s"><span class="n">${i+1}</span><span>${esc(g)}<small>${esc(n)}</small></span></li>`).join('')}</ol>`);
+  sc('feat','lime','0,0','',`<h2 class="h a" style="--d:.1s;font-size:7.4cqw">${esc(D.feat.kicker)}</h2><div class="cover a" style="--d:.35s;width:52cqw">${cover('#1d1d1d','#2f4a1c','bars',D.feat.cover)}</div><h3 class="h a" style="--d:.6s;font-size:9cqw">${esc(D.feat.title)}</h3><p class="p a" style="--d:.8s">${D.feat.line}</p>`);
+  sc('repeat','salmon','0.24,0.16','',`<p class="k a">On repeat</p><h2 class="h a" style="--d:.1s;font-size:7.4cqw">The ones you kept going back to</h2><ol class="list">${D.repeat.map(([n,s],i)=>{const p=PAL[i];return `<li class="a" style="--d:${.35+i*.12}s"><span class="n">${i+1}</span><span class="mini">${cover(p[0],p[1],KINDS[i])}</span><span>${esc(n)}<small>${esc(s)}</small></span></li>`}).join('')}</ol>`);
+  if(D.code)sc('code','lime','0.5,0','',`<div class="circle a" style="--d:.1s;width:46cqw;margin-top:8cqh">${termHTML(D.code.cmd)}</div><p class="k a" style="--d:.3s">Then, on ${esc(D.code.date)}</p><h2 class="h a" style="--d:.45s">You opened the terminal</h2><dl class="grid2 a" style="--d:.8s;max-width:80cqw"><div><dt>Claude Code sessions</dt><dd data-count="${D.code.sessions}">0</dd></div><div><dt>Tools Claude used</dt><dd data-count="${D.code.tools}">0</dd></div><div style="grid-column:1/-1"><dt>Tokens Claude wrote back</dt><dd>${esc(D.code.tokens)}</dd></div></dl>`);
+  sc('hour','lav','0,0','',`<div style="position:absolute;inset:0;z-index:-1">${deskHTML(D.hour.h)}</div><div style="display:grid;gap:2cqh"><p class="k a">Your thinking place</p><h2 class="h a" style="--d:.2s">${esc(D.hour.place)}</h2></div><p class="p a" style="--d:.8s">${D.hour.line}</p>`,'justify-content:space-between');
+  sc('status','lav','0,0.2','',`<div style="display:grid;gap:.6cqh"><p class="k a">My Claude Status</p><h2 class="h a" style="--d:.15s">${esc(D.status.title)}</h2></div><div class="cube-w a" style="--d:.35s"><div class="cube">${cubeHTML()}</div></div><p class="p a" style="--d:.7s">${D.status.line}</p>`);
+  sc('type','salmon','0.36,0.36','',`<p class="k a">Your Claude type</p><h2 class="xl a" style="--d:.2s;font-size:14cqw">${esc(D.type.title)}</h2><p class="p a" style="--d:.7s">${esc(D.type.line)}</p>`);
+  sc('heart','lime','0,0','violet heartglow',`<div class="heart a" style="--d:.1s">${heartHTML()}</div><h2 class="h a" style="--d:.5s;font-size:7.6cqw">Thank you for thinking with Claude</h2><p class="p a" style="--d:.8s">${esc(D.thanks)}</p>`);
+  sc('more','lav','0,0','violet burst',`<h2 class="h a" style="--d:.2s">Oh, and one more thing</h2><p class="p a" style="--d:.6s">Here's your whole year on one card. Screenshot it before 2027 gets here.</p>`);
+  const p0=PAL[0];
+  sc('sum','salmon','0.5,0','',`<div class="cover a" style="width:56cqw">${cover('#F7998C','#3b2e6e','rings',cut(D.repeat[0]?.[0]||'2026',24).toUpperCase())}</div><dl class="grid2 a" style="--d:.3s"><div><dt>${esc(D.sum.l1)}</dt><dd><ol>${D.repeat.map(([n],i)=>`<li><span>${i+1}</span>${esc(n)}</li>`).join('')}</ol></dd></div><div><dt>${esc(D.sum.l2)}</dt><dd><ol>${D.sum.g.map((n,i)=>`<li><span>${i+1}</span>${esc(n)}</li>`).join('')}</ol></dd></div><div><dt>${esc(D.sum.big[0])}</dt><dd>${esc(D.sum.big[1])}</dd></div><div><dt>Claude Type</dt><dd>${esc(D.sum.type)}</dd></div></dl><div class="btns a" style="--d:.6s"><button class="btn" id="copy">Copy summary</button><button class="btn ghost" id="own">Make your own</button></div><div class="foot a" style="--d:.7s"><span class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#spark"/></svg></span><b>CLAUDE WRAPPED 2026</b></div>`,'justify-content:flex-start;padding-top:8cqh;gap:3cqh');
+  $('#scenes').innerHTML=S.join('');
+  $('#copy').addEventListener('click',async e=>{const b=e.currentTarget,txt=`My 2026 Claude Wrapped\n${D.sum.l1}: ${D.repeat.map(r=>r[0]).join(', ')}\n${D.sum.l2}: ${D.sum.g.join(', ')}\n${D.sum.big[0]}: ${D.sum.big[1]} · Biggest day: ${D.big.date}\nClaude type: ${D.type.title}`;
+    try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch{b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy summary',1800)});
+  $('#own').addEventListener('click',showLand);
+  scenes=[...document.querySelectorAll('#scenes .scene')];
+  ['next','prog','tag'].forEach(id=>$('#'+id).hidden=false);$('#land').hidden=true;go(0)}
+
+/* ---------- speed lines ---------- */
+{let g='';const sd=i=>Math.abs((Math.sin(i*91.7)*43758.5)%1);
+ for(let k=0;k<3;k++){g+=`<g style="animation-delay:${-k*.8}s">`;
+  for(let i=0;i<14;i++){const a=sd(i+k*31)*Math.PI*2,r=24+sd(i*3+k)*30,l=18+sd(i*7+k)*40,c=Math.cos(a),s=Math.sin(a);
+   g+=`<line x1="${50+c*r}" y1="${89+s*r}" x2="${50+c*(r+l)}" y2="${89+s*(r+l)}" stroke="url(#sl)" stroke-width="${.8+sd(i+k)*1.6}" stroke-linecap="round" filter="url(#sb)"/>`}
+  g+='</g>'}
+ $('#lines').innerHTML=`<defs><linearGradient id="sl" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#5a4fe0" stop-opacity="0"/><stop offset=".5" stop-color="#7a6cff"/><stop offset=".8" stop-color="#8fd04a"/><stop offset="1" stop-color="#ffd86b"/></linearGradient><filter id="sb"><feGaussianBlur stdDeviation=".5"/></filter></defs>${g}`}
+
+/* ---------- background field ---------- */
+const cv=$('#heat'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,img=cx.createImageData(W,H);
+function mkRamp(st){const r=new Uint8ClampedArray(256*4);for(let i=0;i<256;i++){const v=i/255;let k=0;while(k<st.length-2&&v>st[k+1][0])k++;const [a,ca]=st[k],[b,cb]=st[k+1],t=Math.min(1,Math.max(0,(v-a)/(b-a)));for(let c=0;c<4;c++)r[i*4+c]=ca[c]+(cb[c]-ca[c])*t}return r}
+const ramp=mkRamp([[0,[29,29,29,0]],[.34,[29,29,29,0]],[.42,[40,70,24,200]],[.5,[92,160,52,255]],[.57,[255,96,88,255]],[.64,[170,160,250,255]],[.7,[235,242,255,255]],[.78,[64,208,208,255]],[.88,[150,232,255,255]],[1,[60,120,255,255]]]);
+const ramp2=mkRamp([[0,[29,29,29,0]],[.3,[29,29,29,0]],[.4,[70,50,190,210]],[.52,[110,100,235,255]],[.62,[120,190,230,255]],[.72,[92,138,22,255]],[.84,[190,240,230,255]],[1,[255,196,96,255]]]);
+let mT=.5,mB=.5,tT=.5,tB=.5,mR=1,tR=1;
+const ss=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function heat(ms){const t=ms/1000;mT+=(tT-mT)*.04;mB+=(tB-mB)*.04;mR+=(tR-mR)*.05;const d=img.data;
+  if(mR>.02){for(let y=0;y<H;y++){const ny=y/H*1.78;for(let x=0;x<W;x++){const dx=(x/W-.5)*1.25,dd=Math.min(Math.hypot(dx,ny+.05),Math.hypot(dx,1.83-ny));
+      const v=Math.min(1,(.32+.62*Math.max(0,Math.sin(dd*26-t*2.2)))*(1-ss(.5,.95,dd))*mR),i=(y*W+x)*4,r=(v*255|0)*4;d[i]=ramp2[r];d[i+1]=ramp2[r+1];d[i+2]=ramp2[r+2];d[i+3]=ramp2[r+3]}}}
+  else for(let y=0;y<H;y++){const ny=y/H,m=Math.max(mT?1-ss(mT*.55,mT+.04,ny):0,mB?ss(1-mB-.04,1-mB*.55,ny):0);
+    for(let x=0;x<W;x++){const nx=x/W;let v=0;
+      if(m>0){v=.5+.22*Math.sin(nx*5.5+t*.35+Math.sin(ny*4.2-t*.25)*2.2)+.22*Math.sin(ny*6.5-t*.3+Math.cos(nx*4.8+t*.2)*2.4)+.1*Math.sin((nx+ny)*11+t*.6);v=Math.max(0,Math.min(1,v*(.25+.95*m)))}
+      const i=(y*W+x)*4,r=(v*255|0)*4;d[i]=ramp[r];d[i+1]=ramp[r+1];d[i+2]=ramp[r+2];d[i+3]=ramp[r+3]}}
+  cx.putImageData(img,0,0);if(!still)requestAnimationFrame(heat)}
+
+/* ---------- navigation ---------- */
+let scenes=[],cur=0;
+function setFx(heatStr,fxStr,c){const hp=heatStr.split(',');[tT,tB]=hp.map(Number);if(hp[2]==='ripple'){tR=1;mR=Math.max(mR,.05)}else{tR=0;mR=0}
+  const fx=(fxStr||'').split(' ');stage.classList.toggle('violet',fx.includes('violet'));stage.classList.toggle('burst',fx.includes('burst'));$('#glow').classList.toggle('heartglow',fx.includes('heartglow'));
+  stage.style.setProperty('--c',INK[c]);if(still)requestAnimationFrame(heat)}
+function countUp(root){root.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/1300);el.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function go(i){if(!scenes.length)return;i=Math.max(0,Math.min(scenes.length-1,i));cur=i;
+  scenes.forEach(s=>s.classList.remove('on'));const s=scenes[i];void s.offsetWidth;s.classList.add('on');
+  setFx(s.dataset.heat,s.dataset.fx,s.dataset.c);
+  $('#pb').style.width=(i/(scenes.length-1)*100)+'%';$('#back').disabled=i===0;$('#next').hidden=i===scenes.length-1;countUp(s)}
+function showLand(){scenes=[];$('#scenes').innerHTML='';$('#land').hidden=false;['next','prog','tag'].forEach(id=>$('#'+id).hidden=true);$('#back').disabled=true;setFx('0.5,0.5,ripple','violet','lav');$('#land').scrollTop=0}
+const inReel=()=>$('#land').hidden&&scenes.length;
+stage.addEventListener('click',e=>{if(!inReel()||e.target.closest('button,a,input,label,details'))return;const r=stage.getBoundingClientRect();go(cur+((e.clientX-r.left)<r.width/3?-1:1))});
+$('#next').addEventListener('click',()=>go(cur+1));$('#back').addEventListener('click',()=>go(cur-1));$('#home').addEventListener('click',showLand);
+addEventListener('keydown',e=>{if(!inReel()||e.target.closest('input'))return;if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
+let sx=null;stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+stage.addEventListener('touchend',e=>{if(sx==null||!inReel())return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));sx=null});
+
+/* ---------- landing ---------- */
+const st=$('#status'),mk=$('#make'),drop=$('#drop');
+function say(t,err){st.textContent=t;st.classList.toggle('err',!!err)}
+async function take(files){if(!files.length)return;say('Reading your files…');mk.disabled=true;
+  try{for(const f of files){say(`Reading ${f.name}…`);await readFile(f)}
+    const n=parsed.events.length;
+    if(n<3){say('I couldn\'t find enough messages in those files. Try the conversations.json from your claude.ai export, or Claude Code .jsonl files.',true);return}
+    const c=new Set(parsed.events.map(e=>e.conv)).size;say(`Found ${fmt(n)} messages across ${fmt(c)} ${parsed.code.sessions&&!parsed.convs.some(x=>x.src==='web')?'sessions':'conversations'}. Ready when you are.`);mk.disabled=false}
+  catch(err){say(err.message||'Something went wrong reading that file.',true)}}
+$('#file').addEventListener('change',e=>take([...e.target.files]));
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>take([...e.dataTransfer.files]));
+mk.addEventListener('click',()=>render(build($('#nm').value.trim())));
+$('#demo').addEventListener('click',()=>render(SAMPLE));
+showLand();requestAnimationFrame(heat);
+}
+</script>
+</body>
+</html>
