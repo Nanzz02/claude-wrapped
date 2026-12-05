@@ -82,7 +82,7 @@ body{display:grid;place-items:center;font:500 16px/1.4 Figtree,system-ui,sans-se
 .foot{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:auto}
 .foot .logo{background:var(--c);color:#1d1d1d}
 .foot b{font:900 5cqw/1 Archivo;font-stretch:110%;letter-spacing:-.01em}
-.btns{display:flex;gap:3cqw}
+.btns{display:flex;gap:2.4cqw;flex-wrap:wrap;justify-content:center}
 .btn{font:700 3.8cqw/1 Figtree;padding:0 5cqw;min-height:44px;height:10cqw;border-radius:99px;border:0;background:#e3e3e3;color:#111;cursor:pointer}
 .btn.ghost{background:rgba(255,255,255,.1);color:#fff}
 .glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(60% 45% at 50% 50%,transparent 0,transparent 30%,rgba(86,64,214,.55) 75%,rgba(70,50,190,.75) 100%)}
@@ -308,8 +308,9 @@ function build(name){
   return D}
 
 /* ---------- scenes ---------- */
-function render(D){uid=0;const S=[];const sc=(id,c,heat,fx,html,style='')=>S.push(`<section class="scene" data-c="${c}" data-heat="${heat}" data-fx="${fx}" style="${style}">${html}</section>`);
-  sc('intro','lav','0.5,0.5,ripple','violet',`<div class="yr a" style="--d:.15s"><span class="orb"><svg viewBox="0 0 24 24"><use href="#spark"/></svg></span><b>2026</b></div><h1 class="k a" style="--d:.6s;font-size:6.4cqw">${esc(D.name)}, your Claude Wrapped is here</h1><p class="p a" style="--d:1s">Every question, build and late-night idea. Tap to see your year.</p>`);
+let lastD=null,shared=false;
+function render(D,isShared=false){uid=0;lastD=D;shared=isShared;const S=[];const sc=(id,c,heat,fx,html,style='')=>S.push(`<section class="scene" data-c="${c}" data-heat="${heat}" data-fx="${fx}" style="${style}">${html}</section>`);
+  sc('intro','lav','0.5,0.5,ripple','violet',`<div class="yr a" style="--d:.15s"><span class="orb"><svg viewBox="0 0 24 24"><use href="#spark"/></svg></span><b>2026</b></div><h1 class="k a" style="--d:.6s;font-size:6.4cqw">${shared?`${esc(D.name)}'s 2026 Claude Wrapped`:`${esc(D.name)}, your Claude Wrapped is here`}</h1><p class="p a" style="--d:1s">${shared?'Tap through their year, then make your own.':'Every question, build and late-night idea. Tap to see your year.'}</p>`);
   sc('hero','salmon','0.3,0.3','',`<h2 class="h a" style="--d:.1s"><span data-count="${D.hero.n}">0</span> ${esc(D.hero.what)} kept you company</h2><p class="p a" style="--d:.7s">${D.hero.line}</p>`);
   const L=D.big.labels;sc('big','lime','0,0.3','',`<p class="k a">Your biggest day</p><h2 class="xl a" style="--d:.2s">${esc(D.big.date)}</h2><div class="fan">${L.map((u,i)=>{const o=i-(L.length-1)/2,p=PAL[i%PAL.length];return `<div class="mini" style="--d:${.5+i*.1}s;--x:${o*7.4}cqw;--y:${Math.abs(o)*1.2}cqw;--r:${o*6}deg;z-index:${10-Math.abs(o)|0}">${cover(p[0],p[1],'glyph',u)}</div>`}).join('')}</div><p class="p a" style="--d:1.5s"><b>${esc(D.big.head)}</b> ${D.big.line}</p>`);
   if(D.topics.list.length)sc('topics','lav','0.26,0','',`<p class="k a">Your top topic</p><h2 class="h a" style="--d:.15s">${esc(D.topics.top)}</h2><ol class="list noart">${D.topics.list.map(([g,n],i)=>`<li class="a" style="--d:${.4+i*.12}s"><span class="n">${i+1}</span><span>${esc(g)}<small>${esc(n)}</small></span></li>`).join('')}</ol>`);
@@ -322,13 +323,74 @@ function render(D){uid=0;const S=[];const sc=(id,c,heat,fx,html,style='')=>S.pus
   sc('heart','lime','0,0','violet heartglow',`<div class="heart a" style="--d:.1s">${heartHTML()}</div><h2 class="h a" style="--d:.5s;font-size:7.6cqw">Thank you for thinking with Claude</h2><p class="p a" style="--d:.8s">${esc(D.thanks)}</p>`);
   sc('more','lav','0,0','violet burst',`<h2 class="h a" style="--d:.2s">Oh, and one more thing</h2><p class="p a" style="--d:.6s">Here's your whole year on one card. Screenshot it before 2027 gets here.</p>`);
   const p0=PAL[0];
-  sc('sum','salmon','0.5,0','',`<div class="cover a" style="width:56cqw">${cover('#F7998C','#3b2e6e','rings',cut(D.repeat[0]?.[0]||'2026',24).toUpperCase())}</div><dl class="grid2 a" style="--d:.3s"><div><dt>${esc(D.sum.l1)}</dt><dd><ol>${D.repeat.map(([n],i)=>`<li><span>${i+1}</span>${esc(n)}</li>`).join('')}</ol></dd></div><div><dt>${esc(D.sum.l2)}</dt><dd><ol>${D.sum.g.map((n,i)=>`<li><span>${i+1}</span>${esc(n)}</li>`).join('')}</ol></dd></div><div><dt>${esc(D.sum.big[0])}</dt><dd>${esc(D.sum.big[1])}</dd></div><div><dt>Claude Type</dt><dd>${esc(D.sum.type)}</dd></div></dl><div class="btns a" style="--d:.6s"><button class="btn" id="copy">Copy summary</button><button class="btn ghost" id="own">Make your own</button></div><div class="foot a" style="--d:.7s"><span class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#spark"/></svg></span><b>CLAUDE WRAPPED 2026</b></div>`,'justify-content:flex-start;padding-top:8cqh;gap:3cqh');
+  sc('sum','salmon','0.5,0','',`<div class="cover a" style="width:56cqw">${cover('#F7998C','#3b2e6e','rings',cut(D.repeat[0]?.[0]||'2026',24).toUpperCase())}</div><dl class="grid2 a" style="--d:.3s"><div><dt>${esc(D.sum.l1)}</dt><dd><ol>${D.repeat.map(([n],i)=>`<li><span>${i+1}</span>${esc(n)}</li>`).join('')}</ol></dd></div><div><dt>${esc(D.sum.l2)}</dt><dd><ol>${D.sum.g.map((n,i)=>`<li><span>${i+1}</span>${esc(n)}</li>`).join('')}</ol></dd></div><div><dt>${esc(D.sum.big[0])}</dt><dd>${esc(D.sum.big[1])}</dd></div><div><dt>Claude Type</dt><dd>${esc(D.sum.type)}</dd></div></dl><div class="btns a" style="--d:.6s"><button class="btn" id="dl">Save image</button>${shared?'':'<button class="btn" id="share">Share link</button><button class="btn ghost" id="copy">Copy text</button>'}<button class="btn ghost" id="own">Make your own</button></div><div class="foot a" style="--d:.7s"><span class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#spark"/></svg></span><b>CLAUDE WRAPPED 2026</b></div>`,'justify-content:flex-start;padding-top:8cqh;gap:3cqh');
   $('#scenes').innerHTML=S.join('');
-  $('#copy').addEventListener('click',async e=>{const b=e.currentTarget,txt=`My 2026 Claude Wrapped\n${D.sum.l1}: ${D.repeat.map(r=>r[0]).join(', ')}\n${D.sum.l2}: ${D.sum.g.join(', ')}\n${D.sum.big[0]}: ${D.sum.big[1]} · Biggest day: ${D.big.date}\nClaude type: ${D.type.title}`;
-    try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch{b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy summary',1800)});
+  if(!shared)$('#copy').addEventListener('click',async e=>{const b=e.currentTarget,txt=`My 2026 Claude Wrapped\n${D.sum.l1}: ${D.repeat.map(r=>r[0]).join(', ')}\n${D.sum.l2}: ${D.sum.g.join(', ')}\n${D.sum.big[0]}: ${D.sum.big[1]} · Biggest day: ${D.big.date}\nClaude type: ${D.type.title}`;
+    try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch{b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy text',1800)});
+  $('#dl').addEventListener('click',e=>saveImage(D,e.currentTarget));
+  if(!shared)$('#share').addEventListener('click',e=>shareLink(D,e.currentTarget));
   $('#own').addEventListener('click',showLand);
   scenes=[...document.querySelectorAll('#scenes .scene')];
   ['next','prog','tag'].forEach(id=>$('#'+id).hidden=false);$('#land').hidden=true;go(0)}
+
+
+/* ---------- share links: the card's data lives in the #hash, never sent to a server ---------- */
+const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=str=>{const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b};
+async function pack(o){let b=new TextEncoder().encode(JSON.stringify(o)),tag='j';
+  if(window.CompressionStream){try{b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());tag='z'}catch{}}
+  return tag+b64u(b)}
+async function unpack(str){let b=unb64u(str.slice(1));if(str[0]==='z')b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return JSON.parse(new TextDecoder().decode(b))}
+/* anything from a link is untrusted: coerce every field, allow only <b> in the prose lines */
+function normalize(x){const S=(v,n=200)=>cut(typeof v==='string'||typeof v==='number'?String(v):'',n),N=(v,lo=0,hi=1e9)=>Math.min(hi,Math.max(lo,Math.round(Number(v)||0)));
+  const R=v=>esc(S(v,400)).replace(/&lt;(\/?)b&gt;/g,'<$1b>');const A=(v,n)=>Array.isArray(v)?v.slice(0,n):[];const o=k=>x&&typeof x[k]==='object'&&x[k]?x[k]:{};
+  const D={name:S(x&&x.name,24)||'Someone'};
+  D.hero={n:N(o('hero').n),what:S(o('hero').what,40),line:R(o('hero').line)};
+  D.big={date:S(o('big').date,20),head:S(o('big').head,12),line:R(o('big').line),labels:A(o('big').labels,7).map(l=>S(l,6))};
+  D.topics={top:S(o('topics').top,30),list:A(o('topics').list,5).map(r=>[S(r&&r[0],40),S(r&&r[1],30)])};
+  D.feat={kicker:S(o('feat').kicker,40),title:S(o('feat').title,40),cover:S(o('feat').cover,40),line:R(o('feat').line)};
+  D.repeat=A(x&&x.repeat,5).map(r=>[S(r&&r[0],40),S(r&&r[1],40)]);
+  if(x&&x.code&&typeof x.code==='object'){const c=x.code;D.code={date:S(c.date,30),sessions:N(c.sessions),tools:N(c.tools),tokens:S(c.tokens,20),cmd:S(c.cmd,30)}}
+  D.hour={h:N(o('hour').h,0,23),place:S(o('hour').place,80),line:R(o('hour').line)};
+  D.status={title:S(o('status').title,30),line:R(o('status').line)};
+  D.type={title:S(o('type').title,40),line:S(o('type').line,240)};D.thanks=S(x&&x.thanks,160);
+  const sm=o('sum');D.sum={l1:S(sm.l1,30),l2:S(sm.l2,30),g:A(sm.g,5).map(v=>S(v,30)),big:[S(A(sm.big,2)[0],24),S(A(sm.big,2)[1],12)],type:S(sm.type,30)};
+  if(!D.repeat.length)D.repeat=[['—','']];return D}
+async function shareLink(D,btn){const o=JSON.parse(JSON.stringify(D));if(o.code)o.code.cmd='hello';
+  const url=location.origin+location.pathname+'#w='+await pack(o);
+  try{if(matchMedia('(pointer:coarse)').matches&&navigator.share){await navigator.share({title:'My 2026 Claude Wrapped',url});return}
+    await navigator.clipboard.writeText(url);btn.textContent='Link copied'}catch(err){if(err&&err.name==='AbortError')return;prompt('Copy your link:',url)}
+  setTimeout(()=>btn.textContent='Share link',2000)}
+
+/* ---------- save the summary card as a 1080x1920 PNG ---------- */
+function svgImg(svg){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" '))})}
+function fit(c,t,w){t=String(t);if(c.measureText(t).width<=w)return t;while(t.length>1&&c.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+function wrap(c,t,w){const out=[];let line='';for(const word of String(t).split(' ')){const tryL=line?line+' '+word:word;if(c.measureText(tryL).width>w&&line){out.push(line);line=word}else line=tryL}if(line)out.push(line);return out}
+async function saveImage(D,btn){const old=btn.textContent;btn.textContent='Making…';
+  try{await Promise.all(['900 60px Archivo','800 60px Archivo','700 40px Figtree','500 40px Figtree'].map(f=>document.fonts.load(f)));
+    const W2=1080,H2=1920,c=document.createElement('canvas');c.width=W2;c.height=H2;const g=c.getContext('2d'),ink='#F7998C';
+    g.fillStyle='#1d1d1d';g.fillRect(0,0,W2,H2);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(cv,-40,-60,W2+80,H2+120);
+    const art=await svgImg(cover('#F7998C','#3b2e6e','rings',cut(D.repeat[0]?.[0]||'2026',24).toUpperCase()));
+    g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=60;g.shadowOffsetY=30;g.drawImage(art,200,130,680,680);g.restore();
+    g.fillStyle=ink;g.textBaseline='alphabetic';const L=90,Rx=575,cw=420;
+    const col=(x,label,items)=>{g.font='500 36px Figtree';g.fillText(label,x,925);g.font='700 42px Figtree';items.slice(0,5).forEach((t,i)=>{g.fillText(fit(g,`${i+1}  ${t}`,cw),x,995+i*58)})};
+    col(L,D.sum.l1,D.repeat.map(r=>r[0]));col(Rx,D.sum.l2,D.sum.g);
+    g.font='500 36px Figtree';g.fillText(D.sum.big[0],L,1350);g.fillText('Claude Type',Rx,1350);
+    g.font='800 76px Archivo';g.fillText(fit(g,D.sum.big[1],cw),L,1438);
+    g.font='800 60px Archivo';wrap(g,D.sum.type,cw).slice(0,2).forEach((l,i)=>g.fillText(fit(g,l,cw),Rx,1430+i*66));
+    g.font='500 36px Figtree';g.fillText('Biggest day',L,1580);g.font='800 60px Archivo';g.fillText(fit(g,D.big.date,cw),L,1655);
+    g.beginPath();g.arc(140,1790,50,0,Math.PI*2);g.fill();
+    g.save();g.translate(140-36,1790-38);g.scale(3,3);g.fillStyle='#1d1d1d';g.fill(new Path2D($('#spark').getAttribute('d')));g.restore();
+    g.font='900 50px Archivo';g.textAlign='right';g.fillText('CLAUDE WRAPPED 2026',990,1808);
+    g.font='500 26px Figtree';g.fillStyle='rgba(255,255,255,.45)';g.textAlign='center';g.fillText(location.host?location.host+location.pathname.replace(/index\.html$/,''):'Claude Wrapped · unofficial',W2/2,1890);
+    const n=document.createElement('canvas');n.width=n.height=256;const nx=n.getContext('2d'),nd=nx.createImageData(256,256);for(let i=0;i<nd.data.length;i+=4){const v=Math.random()*255;nd.data[i]=nd.data[i+1]=nd.data[i+2]=v;nd.data[i+3]=26}nx.putImageData(nd,0,0);
+    g.globalCompositeOperation='overlay';g.fillStyle=g.createPattern(n,'repeat');g.fillRect(0,0,W2,H2);g.globalCompositeOperation='source-over';
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'claude-wrapped-2026.png',{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'My 2026 Claude Wrapped'});btn.textContent=old;return}catch(err){if(err&&err.name==='AbortError'){btn.textContent=old;return}}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);btn.textContent='Saved'}
+  catch(err){btn.textContent='Could not save'}
+  setTimeout(()=>btn.textContent=old,2000)}
 
 /* ---------- speed lines ---------- */
 {let g='';const sd=i=>Math.abs((Math.sin(i*91.7)*43758.5)%1);
@@ -366,7 +428,7 @@ function go(i){if(!scenes.length)return;i=Math.max(0,Math.min(scenes.length-1,i)
   scenes.forEach(s=>s.classList.remove('on'));const s=scenes[i];void s.offsetWidth;s.classList.add('on');
   setFx(s.dataset.heat,s.dataset.fx,s.dataset.c);
   $('#pb').style.width=(i/(scenes.length-1)*100)+'%';$('#back').disabled=i===0;$('#next').hidden=i===scenes.length-1;countUp(s)}
-function showLand(){scenes=[];$('#scenes').innerHTML='';$('#land').hidden=false;['next','prog','tag'].forEach(id=>$('#'+id).hidden=true);$('#back').disabled=true;setFx('0.5,0.5,ripple','violet','lav');$('#land').scrollTop=0}
+function showLand(){if(location.hash)history.replaceState(null,'',location.pathname+location.search);scenes=[];$('#scenes').innerHTML='';$('#land').hidden=false;['next','prog','tag'].forEach(id=>$('#'+id).hidden=true);$('#back').disabled=true;setFx('0.5,0.5,ripple','violet','lav');$('#land').scrollTop=0}
 const inReel=()=>$('#land').hidden&&scenes.length;
 stage.addEventListener('click',e=>{if(!inReel()||e.target.closest('button,a,input,label,details'))return;const r=stage.getBoundingClientRect();go(cur+((e.clientX-r.left)<r.width/3?-1:1))});
 $('#next').addEventListener('click',()=>go(cur+1));$('#back').addEventListener('click',()=>go(cur-1));$('#home').addEventListener('click',showLand);
@@ -389,7 +451,11 @@ $('#file').addEventListener('change',e=>take([...e.target.files]));
 drop.addEventListener('drop',e=>take([...e.dataTransfer.files]));
 mk.addEventListener('click',()=>render(build($('#nm').value.trim())));
 $('#demo').addEventListener('click',()=>render(SAMPLE));
-showLand();requestAnimationFrame(heat);
+requestAnimationFrame(heat);
+(async()=>{const m=location.hash.match(/^#w=([jz][A-Za-z0-9_-]+)$/);
+  if(m){try{render(normalize(await unpack(m[1])),true);return}catch{showLand();say('That share link looks broken. You can still make your own below.',true);return}}
+  showLand()})();
+addEventListener('hashchange',async()=>{const m=location.hash.match(/^#w=([jz][A-Za-z0-9_-]+)$/);if(m){try{render(normalize(await unpack(m[1])),true)}catch{}}});
 }
 </script>
 </body>
